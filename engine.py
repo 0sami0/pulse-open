@@ -21,7 +21,7 @@ MODELS_DIR.mkdir(exist_ok=True)
 
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
-# Flagship late-2026 open-weight encoders (pulled from Hugging Face on first run)
+# Open-weight encoders (pulled from Hugging Face on first run)
 WHISPER_ID = os.environ.get("PULSE_OPEN_WHISPER", "large-v3-turbo")
 WAVLM_ID = os.environ.get("PULSE_OPEN_WAVLM", "microsoft/wavlm-large")
 VIDEOMAE_ID = os.environ.get("PULSE_OPEN_VIDEOMAE", "MCG-NJU/videomae-large-finetuned-kinetics")
@@ -236,9 +236,9 @@ def train_local_model_stream(name: str, winners_dir: str, flops_dir: str) -> Ite
 
     win_files = list_video_files(winners_dir)
     flop_files = list_video_files(flops_dir)
-    if len(win_files) < 3 or len(flop_files) < 3:
+    if len(win_files) < 10 or len(flop_files) < 10:
         raise ValueError(
-            f"Need at least 3 video files in each folder (found {len(win_files)} winners, {len(flop_files)} flops)."
+            f"Need at least 10 video files in each folder (100 each is the sweet spot). Found {len(win_files)} winners, {len(flop_files)} flops."
         )
 
     total = len(win_files) + len(flop_files)
@@ -247,7 +247,7 @@ def train_local_model_stream(name: str, winners_dir: str, flops_dir: str) -> Ite
         "percent": 3,
         "current": 0,
         "total": total,
-        "message": f"Found {len(win_files)} winners & {len(flop_files)} flops. Loading flagship encoders (first run downloads HF weights)...",
+        "message": f"Found {len(win_files)} winners & {len(flop_files)} flops. Loading local encoders (first run downloads HF weights)...",
     }
 
     X_list, y_list = [], []

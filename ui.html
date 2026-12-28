@@ -401,11 +401,10 @@
       <div class="chat-inner" id="chatFeed">
         <div class="empty-hero" id="emptyHero">
           <div class="hero-brand">
+            <span class="hero-open" style="font-size:clamp(30px,4.5vw,44px);font-weight:800;color:#fff;letter-spacing:-0.03em;">open</span>
             <div class="hero-dot">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
             </div>
-            <h1>PULSE</h1>
-            <span class="hero-open">open</span>
           </div>
           <p style="font-size:15px;color:#a7a7a7;margin-top:2px;">Drop a Short to audit.</p>
           <div class="empty-links" style="margin-top:14px;">
@@ -453,7 +452,7 @@
         </div>
       </div>
       <div class="composer-note">
-        Local flagship stack: Qwen3-Embedding-8B &bull; WavLM-Large &bull; VideoMAE-Large &bull; Whisper large-v3-turbo &mdash; <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_footer" target="_blank" rel="noreferrer">Skip GPU setup with PULSE Cloud</a>
+        Local models: Qwen3-Embedding-8B &bull; WavLM-Large &bull; VideoMAE-Large &bull; Whisper large-v3-turbo &mdash; <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_footer" target="_blank" rel="noreferrer">Skip GPU setup with PULSE Cloud</a>
       </div>
     </div>
   </main>
@@ -477,7 +476,7 @@
             </div>
             <div class="rule">
               <b>Rule 2 &mdash; Keep It ~50% / 50%</b>
-              Aim for an even split between Winners and Flops (at least 3 videos in each folder; 15&ndash;30+ each works much better).
+              Aim for an even split between Winners and Flops (at least 10 videos in each folder; 100 each is the sweet spot).
             </div>
           </div>
 
@@ -664,9 +663,9 @@
       const wb = document.getElementById("winCountBadge");
       const fb = document.getElementById("flopCountBadge");
       wb.textContent = `${state.winCount} video${state.winCount === 1 ? "" : "s"}`;
-      wb.className = "count-badge" + (state.winCount > 0 && state.winCount < 3 ? " warn" : "");
+      wb.className = "count-badge" + (state.winCount > 0 && state.winCount < 10 ? " warn" : "");
       fb.textContent = `${state.flopCount} video${state.flopCount === 1 ? "" : "s"}`;
-      fb.className = "count-badge" + (state.flopCount > 0 && state.flopCount < 3 ? " warn" : "");
+      fb.className = "count-badge" + (state.flopCount > 0 && state.flopCount < 10 ? " warn" : "");
 
       const lbl = document.getElementById("balanceLabel");
       const pct = document.getElementById("balancePct");
@@ -681,11 +680,11 @@
       const fPct = 100 - wPct;
       fill.style.width = `${wPct}%`;
       pct.textContent = `${wPct}% W / ${fPct}% F`;
-      if (wPct >= 35 && wPct <= 65 && state.winCount >= 3 && state.flopCount >= 3) {
+      if (wPct >= 35 && wPct <= 65 && state.winCount >= 10 && state.flopCount >= 10) {
         lbl.textContent = "Balanced split ? ready to train";
         lbl.style.color = "#1ED760";
       } else {
-        lbl.textContent = total < 6 ? "Need at least 3 videos in each folder" : "Skewed split ? aim closer to 50% / 50%";
+        lbl.textContent = (state.winCount < 10 || state.flopCount < 10) ? "Need at least 10 videos in each folder (100 each is the sweet spot)" : "Skewed split ? aim closer to 50% / 50%";
         lbl.style.color = "#fbbf24";
       }
     }
@@ -737,7 +736,7 @@
 
       const aRow = document.createElement("div");
       aRow.className = "msg-row";
-      aRow.innerHTML = `<div class="msg-ai"><div style="font-size:13px;color:#9ca3af;">Analyzing video locally with flagship encoders...</div></div>`;
+      aRow.innerHTML = `<div class="msg-ai"><div style="font-size:13px;color:#9ca3af;">Analyzing video locally locally...</div></div>`;
       feed.appendChild(aRow);
       document.getElementById("chatScroll").scrollTop = 999999;
 

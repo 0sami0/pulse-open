@@ -1,8 +1,8 @@
-# PULSE Open ? Local Flagship Shorts Retention Engine
+# PULSE Open ? Local Shorts Retention Engine
 
 Open-source local companion to **[PULSE Retention Studio](https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_readme)**.
 
-Train your own local short-form video predictor on **your own MP4 folders** (`data/winners/` & `data/flops/`) using **flagship open-weight Hugging Face encoders**:
+Train your own local short-form video predictor on **your own MP4 folders** (`data/winners/` & `data/flops/`) using **open-weight Hugging Face encoders**:
 - **Speech-to-Text:** `faster-whisper` `large-v3-turbo`
 - **Audio / Prosody:** `microsoft/wavlm-large`
 - **Video Motion:** `MCG-NJU/videomae-large-finetuned-kinetics`
@@ -11,10 +11,10 @@ Train your own local short-form video predictor on **your own MP4 folders** (`da
 
 ## Quick Start
 1. Double-click **`run.bat`** (Windows) or run `./run.sh` (macOS/Linux).
-2. Add at least 3 MP4s to `data/winners/` and 3 MP4s to `data/flops/`.
+2. Add at least 10 MP4s (100 each is the sweet spot) to `data/winners/` and 3 MP4s to `data/flops/`.
 3. Open `http://127.0.0.1:7860`, click **?? Quick Guide**, train your model, and audit new cuts locally.
 
-> **Hardware Note:** Full FP16 execution of these flagship encoders requires a strong GPU (~20?24 GB+ VRAM recommended; first run downloads ~18?22 GB from Hugging Face).
+> **Hardware Note:** Full FP16 execution of these encoders requires a strong GPU (~20?24 GB+ VRAM recommended; first run downloads ~18?22 GB from Hugging Face).
 
 ## Local Open vs. PULSE Cloud
 | Feature | **PULSE Open (Free / Self-Hosted)** | **PULSE Cloud (Microsoft Store)** |
