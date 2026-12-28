@@ -20,7 +20,7 @@ Train your own local short-form video predictor on **your own MP4 folders** (`da
 | Feature | **PULSE Open (Free / Self-Hosted)** | **PULSE Cloud (Microsoft Store)** |
 | :--- | :--- | :--- |
 | Pre-trained niche Brains | None (train on your own MP4s) | Multiple verified niche models ready |
-| Hardware needed | Strong local GPU (~24 GB VRAM) | Any Windows laptop (Modal T4 cloud) |
+| Hardware needed | Strong local GPU (~24 GB VRAM) | Any Windows laptop |
 | Audit speed | Local hardware dependent | ~2.5s warm |
 | Proprietary V5 engine + Retention Timeline | Open baseline only | Full V5 + Premiere/Resolve/Final Cut export |
 | Script Hook Lab + YouTube Studio sync | ? | Included (5 free daily Hook Checks) |
