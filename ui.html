@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PULSE Open &mdash; Local Flagship Studio</title>
+  <style>
+    :root { --bg:#06070a; --card:#12141b; --line:#242733; --green:#1ED760; --muted:#9ca3af; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:#fff; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 20px 60px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:17px; }
+    .dot { width:32px; height:32px; border-radius:50%; background:var(--green); color:#000; display:grid; place-items:center; font-weight:900; }
+    .pill { background:#181b24; border:1px solid var(--line); color:#e5e7eb; padding:7px 13px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }
+    .pill:hover { border-color:var(--green); color:#fff; }
+    .banner { margin:18px 0; padding:12px 16px; border-radius:14px; background:rgba(30,215,96,0.08); border:1px solid rgba(30,215,96,0.3); font-size:12.5px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .banner a { color:var(--green); font-weight:800; text-decoration:none; margin-left:12px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
+    h2 { margin:0 0 6px; font-size:16px; }
+    .sub { color:var(--muted); font-size:12.5px; margin:0 0 14px; line-height:1.5; }
+    label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:12px 0 6px; }
+    input[type=text], select, input[type=file] { width:100%; background:#0b0d12; border:1px solid var(--line); color:#fff; padding:10px 12px; border-radius:10px; font-size:13px; }
+    .btn { margin-top:14px; width:100%; padding:12px; border:0; border-radius:999px; background:var(--green); color:#000; font-weight:800; font-size:13px; cursor:pointer; }
+    .btn:hover { background:#3be477; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .out { margin-top:14px; padding:14px; border-radius:12px; background:#0b0d12; border:1px solid var(--line); font-size:12.5px; white-space:pre-wrap; display:none; }
+    .score { font-size:32px; font-weight:900; color:var(--green); }
+    .hw { font-size:11.5px; color:var(--muted); margin-top:12px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; padding:18px; z-index:50; }
+    .modal { max-width:500px; width:100%; background:#12141b; border:1px solid #2e3342; border-radius:20px; padding:24px; }
+    .step { background:#0b0d12; border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; font-size:13px; }
+    .step b { color:var(--green); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="dot">P</div> PULSE Open <span style="font-size:11px;color:var(--muted);font-weight:700;">LOCAL</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="pill" id="bulbBtn" title="How to use PULSE Open">&#128161; Quick Guide</button>
+        <a class="pill" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Cloud App (Store)</a>
+      </div>
+    </header>
+
+    <div class="banner">
+      <span>Local flagship encoders (<strong>Qwen3-Embedding-8B + WavLM-Large + VideoMAE-Large + Whisper large-v3-turbo</strong>).</span>
+      <span>
+        <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Skip GPU setup &rarr; PULSE Cloud</a>
+        <a href="https://shilali4.gumroad.com/l/thersoprotocol" target="_blank" rel="noreferrer">R.S.O. eBook &rarr;</a>
+      </span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Train Your Local Model</h2>
+        <p class="sub">Drop MP4s into <code>data/winners/</code> and <code>data/flops/</code>, then train a local open baseline model on your own hardware.</p>
+        <div class="sub" id="dataCounts">Checking local folders...</div>
+        <label>Model Name</label>
+        <input type="text" id="modelName" placeholder="e.g. Tech Shorts Local" />
+        <button class="btn" id="trainBtn">Train Local Model</button>
+        <div class="out" id="trainOut"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Audit a Video Locally</h2>
+        <p class="sub">Pick a model you trained on the left, upload a vertical Short, and inspect pacing, silence, cut rate &amp; retention probability.</p>
+        <label>Select Local Model</label>
+        <select id="modelSelect"></select>
+        <label>Short Video (.mp4)</label>
+        <input type="file" id="videoFile" accept="video/mp4,video/*" />
+        <button class="btn" id="auditBtn">Audit Video Locally</button>
+        <div class="out" id="auditOut"></div>
+      </div>
+    </div>
+
+    <div class="hw" id="hwInfo">Detecting GPU / CUDA...</div>
+  </div>
+
+  <div class="modal-bg" id="guideModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>&#128161; Quick Start Guide</h2>
+        <button class="pill" id="closeGuide">Close</button>
+      </div>
+      <div class="step"><b>Step 1 &mdash; Collect Your Own Clips:</b> Put at least 3 high-performing MP4s in <code>data/winners/</code> and 3 low-performing MP4s in <code>data/flops/</code>.</div>
+      <div class="step"><b>Step 2 &mdash; Train Your Local Brain:</b> Click <em>Train Local Model</em>. Your PC extracts features with Qwen3-Embedding-8B, WavLM-Large, VideoMAE-Large, and Whisper large-v3-turbo.</div>
+      <div class="step"><b>Step 3 &mdash; Audit New Cuts:</b> Pick that model in the dropdown and upload an unreleased Short.</div>
+      <p class="sub" style="margin-top:14px;">No 24 GB GPU? <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_guide" target="_blank" style="color:var(--green);font-weight:700;">PULSE Cloud on Microsoft Store</a> runs pre-trained niche models in ~2.5s on any laptop (3 free audits included).</p>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("guideModal");
+    document.getElementById("bulbBtn").onclick = () => modal.style.display = "flex";
+    document.getElementById("closeGuide").onclick = () => modal.style.display = "none";
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    async function refresh() {
+      const r = await fetch("/api/info");
+      const d = await r.json();
+      document.getElementById("hwInfo").textContent = `Hardware: ${d.gpu_name} (${d.vram_gb} GB VRAM) ? Device: ${d.device.toUpperCase()}`;
+      document.getElementById("dataCounts").textContent = `Found ${d.winners_count} winner MP4s and ${d.flops_count} flop MP4s.`;
+      const sel = document.getElementById("modelSelect");
+      sel.innerHTML = "";
+      if (!d.models.length) {
+        const o = document.createElement("option");
+        o.value = "";
+        o.textContent = "Train a model on the left first...";
+        sel.appendChild(o);
+      } else {
+        d.models.forEach((m) => {
+          const o = document.createElement("option");
+          o.value = m.slug;
+          o.textContent = `${m.name} (CV ${m.cv_accuracy}%)`;
+          sel.appendChild(o);
+        });
+      }
+    }
+
+    document.getElementById("trainBtn").onclick = async () => {
+      const btn = document.getElementById("trainBtn");
+      const out = document.getElementById("trainOut");
+      btn.disabled = true; out.style.display = "block"; out.textContent = "Extracting features & training locally (first run downloads HF weights)...";
+      const fd = new FormData();
+      fd.append("name", document.getElementById("modelName").value || "My Niche Model");
+      const r = await fetch("/api/train", { method:"POST", body: fd });
+      const d = await r.json();
+      out.textContent = r.ok ? `Trained "${d.model.name}" ? CV Accuracy: ${d.model.cv_accuracy}% (${d.model.winners}W / ${d.model.flops}F)` : `Error: ${d.detail}`;
+      btn.disabled = false;
+      refresh();
+    };
+
+    document.getElementById("auditBtn").onclick = async () => {
+      const btn = document.getElementById("auditBtn");
+      const out = document.getElementById("auditOut");
+      const slug = document.getElementById("modelSelect").value;
+      const file = document.getElementById("videoFile").files[0];
+      if (!slug || !file) { out.style.display = "block"; out.textContent = "Select a trained model and an MP4 video first."; return; }
+      btn.disabled = true; out.style.display = "block"; out.textContent = "Running flagship encoders locally...";
+      const fd = new FormData();
+      fd.append("model_slug", slug);
+      fd.append("video", file);
+      const r = await fetch("/api/audit", { method:"POST", body: fd });
+      const d = await r.json();
+      if (r.ok) {
+        out.innerHTML = `<div class="score">${d.score}%</div><strong>${d.verdict}</strong>
+Duration: ${d.stats.duration_sec}s ? Cuts/s: ${d.stats.cut_rate_per_sec} ? Silence: ${d.stats.silence_pct}% ? WPS: ${d.stats.words_per_sec}
+
+Transcript:
+"${d.stats.transcript}"`;
+      } else {
+        out.textContent = `Error: ${d.detail}`;
+      }
+      btn.disabled = false;
+    };
+
+    refresh();
+  </script>
+</body>
+</html>

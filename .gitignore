@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+data/winners/*.mp4
+data/flops/*.mp4
+local_models/*.npz
+local_models/*.json
+hf_cache/
+temp_uploads/
+.env
