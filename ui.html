@@ -3,161 +3,856 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>PULSE Open &mdash; Local Flagship Studio</title>
+  <title>PULSE open &mdash; Local Video Retention Studio</title>
   <style>
-    :root { --bg:#06070a; --card:#12141b; --line:#242733; --green:#1ED760; --muted:#9ca3af; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:#fff; }
-    .wrap { max-width:960px; margin:0 auto; padding:24px 20px 60px; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--line); }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:17px; }
-    .dot { width:32px; height:32px; border-radius:50%; background:var(--green); color:#000; display:grid; place-items:center; font-weight:900; }
-    .pill { background:#181b24; border:1px solid var(--line); color:#e5e7eb; padding:7px 13px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }
-    .pill:hover { border-color:var(--green); color:#fff; }
-    .banner { margin:18px 0; padding:12px 16px; border-radius:14px; background:rgba(30,215,96,0.08); border:1px solid rgba(30,215,96,0.3); font-size:12.5px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .banner a { color:var(--green); font-weight:800; text-decoration:none; margin-left:12px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
-    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
-    h2 { margin:0 0 6px; font-size:16px; }
-    .sub { color:var(--muted); font-size:12.5px; margin:0 0 14px; line-height:1.5; }
-    label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:12px 0 6px; }
-    input[type=text], select, input[type=file] { width:100%; background:#0b0d12; border:1px solid var(--line); color:#fff; padding:10px 12px; border-radius:10px; font-size:13px; }
-    .btn { margin-top:14px; width:100%; padding:12px; border:0; border-radius:999px; background:var(--green); color:#000; font-weight:800; font-size:13px; cursor:pointer; }
-    .btn:hover { background:#3be477; }
-    .btn:disabled { opacity:.5; cursor:not-allowed; }
-    .out { margin-top:14px; padding:14px; border-radius:12px; background:#0b0d12; border:1px solid var(--line); font-size:12.5px; white-space:pre-wrap; display:none; }
-    .score { font-size:32px; font-weight:900; color:var(--green); }
-    .hw { font-size:11.5px; color:var(--muted); margin-top:12px; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; padding:18px; z-index:50; }
-    .modal { max-width:500px; width:100%; background:#12141b; border:1px solid #2e3342; border-radius:20px; padding:24px; }
-    .step { background:#0b0d12; border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; font-size:13px; }
-    .step b { color:var(--green); }
+    :root {
+      --bg: #07080b;
+      --surface: #111318;
+      --surface-hi: #171a22;
+      --line: rgba(255,255,255,0.09);
+      --line-hi: rgba(30,215,96,0.45);
+      --green: #1ED760;
+      --green-hi: #3be477;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    header {
+      height: 60px;
+      flex-shrink: 0;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7,8,11,0.9);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 900;
+      font-size: 16.5px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #000;
+      display: grid;
+      place-items: center;
+    }
+    .open-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: lowercase;
+      letter-spacing: 0.03em;
+      color: var(--green);
+      background: rgba(30,215,96,0.12);
+      border: 1px solid rgba(30,215,96,0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .chip-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color .15s, background .15s;
+    }
+    .chip-btn:hover { background: var(--surface-hi); border-color: rgba(255,255,255,0.22); }
+    .chip-btn.primary { border-color: rgba(30,215,96,0.4); color: var(--green); }
+    .hw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+    .hw-dot.live { background: var(--green); box-shadow: 0 0 8px rgba(30,215,96,0.7); }
+
+    /* Views */
+    .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* Drop overlay */
+    .drop-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(6,7,10,0.88);
+      border: 2px dashed var(--green);
+      display: none; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: var(--green);
+    }
+    .drop-overlay.show { display: flex; }
+
+    /* Chat View */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 20px 24px;
+    }
+    .chat-inner { max-width: 780px; margin: 0 auto; }
+    .empty-hero {
+      min-height: calc(100vh - 250px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .empty-hero h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 900; letter-spacing: -0.03em; margin: 0; }
+    .empty-hero p { font-size: 13.5px; color: var(--muted); max-width: 500px; margin: 0; line-height: 1.55; }
+    .empty-links { margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .empty-links a { font-size: 12px; color: var(--muted); text-decoration: none; font-weight: 600; }
+    .empty-links a:hover { color: var(--green); }
+
+    .msg-row { display: flex; margin-bottom: 18px; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-user {
+      background: var(--surface-hi);
+      border: 1px solid var(--line);
+      border-radius: 16px 16px 4px 16px;
+      padding: 11px 16px;
+      font-size: 13px;
+      max-width: 78%;
+    }
+    .msg-user .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .msg-ai {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ai-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ai-score { font-size: 32px; font-weight: 900; color: var(--green); line-height: 1; }
+    .ai-score.mid { color: var(--amber); }
+    .ai-score.low { color: var(--red); }
+    .verdict { font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: rgba(30,215,96,0.14); color: var(--green); }
+    .verdict.mid { background: rgba(251,191,36,0.14); color: var(--amber); }
+    .verdict.low { background: rgba(248,113,113,0.14); color: var(--red); }
+    .stat-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .sp { background: #0a0c10; border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; font-size: 11.5px; color: var(--muted); }
+    .sp b { color: #fff; }
+    .transcript-box {
+      background: #0a0c10; border: 1px solid var(--line); border-radius: 11px;
+      padding: 11px 13px; font-size: 12.5px; color: #d1d5db; font-style: italic; line-height: 1.5;
+    }
+
+    /* Bottom Composer / Prompt Bar */
+    .composer-shell {
+      flex-shrink: 0;
+      padding: 10px 20px 20px;
+      background: linear-gradient(to top, var(--bg) 75%, transparent);
+    }
+    .composer {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 22px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.6);
+      position: relative;
+      transition: border-color .15s;
+    }
+    .composer:focus-within { border-color: rgba(30,215,96,0.45); }
+    .file-row {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 4px 10px;
+      cursor: pointer;
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-hi);
+      border: 1px solid var(--line-hi);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .file-chip button {
+      background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0;
+    }
+    .file-chip button:hover { color: var(--red); }
+    .file-placeholder { font-size: 13.5px; color: var(--dim); }
+
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 10px;
+    }
+    .left-tools { display: flex; align-items: center; gap: 8px; position: relative; }
+    .icon-circle {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface-hi); border: 1px solid var(--line);
+      color: #e5e7eb; display: grid; place-items: center; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .icon-circle:hover { background: #222633; border-color: rgba(255,255,255,0.22); }
+
+    /* Model Picker Pill + Popover */
+    .model-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface-hi); border: 1px solid var(--line);
+      color: #f3f4f6; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer;
+      transition: border-color .15s;
+    }
+    .model-pill:hover { border-color: var(--line-hi); }
+    .model-menu {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 42px;
+      min-width: 260px;
+      background: #141720;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+      display: none;
+      z-index: 40;
+    }
+    .model-menu.open { display: block; }
+    .mm-label { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--dim); font-weight: 700; padding: 6px 10px 4px; }
+    .mm-item {
+      width: 100%; background: none; border: 0; color: #e5e7eb;
+      font-family: inherit; font-size: 12.5px; text-align: left;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mm-item:hover { background: rgba(255,255,255,0.06); }
+    .mm-item.selected { background: rgba(30,215,96,0.12); color: var(--green); font-weight: 700; }
+    .mm-sep { height: 1px; background: var(--line); margin: 6px 4px; }
+    .mm-train {
+      width: 100%; background: rgba(30,215,96,0.1); border: 1px solid rgba(30,215,96,0.3);
+      color: var(--green); font-family: inherit; font-size: 12.5px; font-weight: 800;
+      padding: 9px 12px; border-radius: 10px; cursor: pointer; text-align: left;
+    }
+    .mm-train:hover { background: rgba(30,215,96,0.18); }
+
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--green); border: 0; color: #000;
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform .15s, background .15s, opacity .15s;
+    }
+    .send-btn:hover:not(:disabled) { background: var(--green-hi); transform: scale(1.05); }
+    .send-btn:disabled { background: #262933; color: #6b7280; cursor: not-allowed; }
+    .composer-note {
+      max-width: 780px; margin: 8px auto 0; text-align: center;
+      font-size: 11px; color: var(--dim);
+    }
+    .composer-note a { color: var(--muted); text-decoration: none; }
+    .composer-note a:hover { color: var(--green); }
+
+    /* Dedicated Train View */
+    .train-scroll { flex: 1; overflow-y: auto; padding: 28px 20px 60px; }
+    .train-wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .back-link {
+      align-self: flex-start;
+      background: none; border: 0; color: var(--muted); font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; padding: 0;
+    }
+    .back-link:hover { color: #fff; }
+    .train-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .train-card h1 { font-size: 22px; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+    .rules-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    @media (max-width: 600px) { .rules-box { grid-template-columns: 1fr; } }
+    .rule {
+      background: #0a0c10; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.5;
+    }
+    .rule b { color: var(--green); display: block; margin-bottom: 2px; font-size: 12px; }
+
+    .field label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); font-weight: 700; margin-bottom: 7px;
+    }
+    .field input[type=text] {
+      width: 100%; background: #0a0c10; border: 1px solid var(--line);
+      color: #fff; padding: 11px 13px; border-radius: 11px; font-size: 13px; font-family: inherit;
+    }
+    .field input[type=text]:focus { outline: none; border-color: var(--line-hi); }
+    .folder-row { display: flex; gap: 8px; }
+    .browse-btn {
+      flex-shrink: 0; background: var(--surface-hi); border: 1px solid var(--line);
+      color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 0 16px; border-radius: 11px; cursor: pointer; white-space: nowrap;
+    }
+    .browse-btn:hover { border-color: var(--line-hi); color: var(--green); }
+    .count-badge { font-size: 11px; color: var(--green); text-transform: none; letter-spacing: 0; font-weight: 700; }
+    .count-badge.warn { color: var(--amber); }
+
+    .balance-box {
+      background: #0a0c10; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    }
+    .balance-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 7px; font-weight: 600; }
+    .balance-bar { height: 7px; background: var(--red); border-radius: 999px; overflow: hidden; }
+    .balance-fill { height: 100%; background: var(--green); width: 50%; transition: width .25s ease; }
+
+    .primary-btn {
+      width: 100%; padding: 13px; border: 0; border-radius: 999px;
+      background: var(--green); color: #000; font-family: inherit;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .primary-btn:hover:not(:disabled) { background: var(--green-hi); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Progress panel */
+    .progress-box {
+      display: none;
+      background: #0a0c10;
+      border: 1px solid rgba(30,215,96,0.3);
+      border-radius: 14px;
+      padding: 16px;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .progress-box.show { display: flex; }
+    .prog-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    .prog-track { height: 9px; background: #1d212b; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #1ED760); transition: width .35s ease; border-radius: 999px; }
+    .prog-log { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; max-height: 92px; overflow-y: auto; white-space: pre-wrap; }
+
+    /* Guide Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 80; }
+    .modal-bg.open { display: flex; }
+    .modal { max-width: 480px; width: 100%; background: var(--surface); border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 24px; }
+    .modal h2 { margin: 0 0 12px; font-size: 17px; }
+    .step { background: #0a0c10; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-bottom: 9px; font-size: 12.5px; color: #d1d5db; line-height: 1.5; }
+    .step b { color: var(--green); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><div class="dot">P</div> PULSE Open <span style="font-size:11px;color:var(--muted);font-weight:700;">LOCAL</span></div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="pill" id="bulbBtn" title="How to use PULSE Open">&#128161; Quick Guide</button>
-        <a class="pill" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Cloud App (Store)</a>
-      </div>
-    </header>
+  <div class="drop-overlay" id="dropOverlay">Drop your MP4 to attach</div>
 
-    <div class="banner">
-      <span>Local flagship encoders (<strong>Qwen3-Embedding-8B + WavLM-Large + VideoMAE-Large + Whisper large-v3-turbo</strong>).</span>
-      <span>
-        <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Skip GPU setup &rarr; PULSE Cloud</a>
-        <a href="https://shilali4.gumroad.com/l/thersoprotocol" target="_blank" rel="noreferrer">R.S.O. eBook &rarr;</a>
-      </span>
+  <header>
+    <div class="brand" id="brandHome" title="Back to Audit">
+      <div class="brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      </div>
+      <span>PULSE</span>
+      <span class="open-tag">open</span>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h2>1. Train Your Local Model</h2>
-        <p class="sub">Drop MP4s into <code>data/winners/</code> and <code>data/flops/</code>, then train a local open baseline model on your own hardware.</p>
-        <div class="sub" id="dataCounts">Checking local folders...</div>
-        <label>Model Name</label>
-        <input type="text" id="modelName" placeholder="e.g. Tech Shorts Local" />
-        <button class="btn" id="trainBtn">Train Local Model</button>
-        <div class="out" id="trainOut"></div>
-      </div>
+    <div class="top-actions">
+      <span class="chip-btn" style="cursor:default;"><span class="hw-dot" id="hwDot"></span><span id="hwText">Connecting...</span></span>
+      <button class="chip-btn" id="bulbBtn" type="button" title="Quick Guide">&#128161; Guide</button>
+      <a class="chip-btn primary" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Cloud App</a>
+    </div>
+  </header>
 
-      <div class="card">
-        <h2>2. Audit a Video Locally</h2>
-        <p class="sub">Pick a model you trained on the left, upload a vertical Short, and inspect pacing, silence, cut rate &amp; retention probability.</p>
-        <label>Select Local Model</label>
-        <select id="modelSelect"></select>
-        <label>Short Video (.mp4)</label>
-        <input type="file" id="videoFile" accept="video/mp4,video/*" />
-        <button class="btn" id="auditBtn">Audit Video Locally</button>
-        <div class="out" id="auditOut"></div>
+  <!-- VIEW 1: CHATBOT-STYLE VIDEO AUDIT -->
+  <main class="view active" id="viewChat">
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-inner" id="chatFeed">
+        <div class="empty-hero" id="emptyHero">
+          <h1>Drop a Short to audit.</h1>
+          <p>Attach an MP4 below, choose your trained niche model inside the prompt bar (or train a new one), and run flagship open-weight encoders locally.</p>
+          <div class="empty-links">
+            <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Want ~2.5s cloud audits on any laptop? PULSE Cloud &rarr;</a>
+            <span style="color:#333;">&bull;</span>
+            <a href="https://shilali4.gumroad.com/l/thersoprotocol" target="_blank" rel="noreferrer">THE R.S.O. PROTOCOL eBook &rarr;</a>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="hw" id="hwInfo">Detecting GPU / CUDA...</div>
-  </div>
+    <div class="composer-shell">
+      <div class="composer">
+        <input type="file" id="fileInput" accept="video/mp4,video/*" hidden />
+        <div class="file-row" id="fileRow">
+          <span class="file-placeholder" id="filePlaceholder">Drop an MP4 here or click to attach a video...</span>
+          <span class="file-chip" id="fileChip" style="display:none;">
+            <span id="fileChipName"></span>
+            <button type="button" id="clearFileBtn" title="Remove video">&times;</button>
+          </span>
+        </div>
 
+        <div class="composer-bar">
+          <div class="left-tools">
+            <button class="icon-circle" id="attachBtn" type="button" title="Attach MP4 video">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+
+            <button class="model-pill" id="modelPillBtn" type="button">
+              <span id="selectedModelLabel">Select model</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+
+            <div class="model-menu" id="modelMenu">
+              <div class="mm-label">Your Local Models</div>
+              <div id="modelMenuList"></div>
+              <div class="mm-sep"></div>
+              <button type="button" class="mm-train" id="openTrainFromMenu">+ Train New Model</button>
+            </div>
+          </div>
+
+          <button class="send-btn" id="sendBtn" type="button" title="Audit Video" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+          </button>
+        </div>
+      </div>
+      <div class="composer-note">
+        Local flagship stack: Qwen3-Embedding-8B &bull; WavLM-Large &bull; VideoMAE-Large &bull; Whisper large-v3-turbo &mdash; <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_footer" target="_blank" rel="noreferrer">Skip GPU setup with PULSE Cloud</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: DEDICATED TRAIN PAGE -->
+  <section class="view" id="viewTrain">
+    <div class="train-scroll">
+      <div class="train-wrap">
+        <button class="back-link" id="backToChatBtn" type="button">&larr; Back to Audit</button>
+
+        <div class="train-card">
+          <div>
+            <h1>Train a Local Retention Model</h1>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Point directly to your Winners and Flops video folders. Everything runs locally on your machine.</p>
+          </div>
+
+          <div class="rules-box">
+            <div class="rule">
+              <b>Rule 1 &mdash; Same Niche Only</b>
+              All videos in both folders should belong to the same content niche (e.g., all Finance Shorts or all Gaming clips) so the model learns real pacing patterns.
+            </div>
+            <div class="rule">
+              <b>Rule 2 &mdash; Keep It ~50% / 50%</b>
+              Aim for an even split between Winners and Flops (at least 3 videos in each folder; 15&ndash;30+ each works much better).
+            </div>
+          </div>
+
+          <div class="field">
+            <label><span>Model Name</span></label>
+            <input type="text" id="trainName" placeholder="e.g. Finance Shorts Local" />
+          </div>
+
+          <div class="field">
+            <label>
+              <span>Winners Folder (High-Performing Videos)</span>
+              <span class="count-badge" id="winCountBadge">0 videos</span>
+            </label>
+            <div class="folder-row">
+              <input type="text" id="winnersDir" placeholder="Click Browse or paste folder path..." />
+              <button class="browse-btn" id="browseWinnersBtn" type="button">Browse...</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>Flops Folder (Underperforming Videos)</span>
+              <span class="count-badge" id="flopCountBadge">0 videos</span>
+            </label>
+            <div class="folder-row">
+              <input type="text" id="flopsDir" placeholder="Click Browse or paste folder path..." />
+              <button class="browse-btn" id="browseFlopsBtn" type="button">Browse...</button>
+            </div>
+          </div>
+
+          <div class="balance-box">
+            <div class="balance-top">
+              <span id="balanceLabel">Split Balance: add videos to check</span>
+              <span id="balancePct" style="color:var(--muted);">&mdash;</span>
+            </div>
+            <div class="balance-bar"><div class="balance-fill" id="balanceFill"></div></div>
+          </div>
+
+          <button class="primary-btn" id="startTrainBtn" type="button">Start Training Model</button>
+
+          <div class="progress-box" id="progressBox">
+            <div class="prog-top">
+              <span id="progStage">Preparing...</span>
+              <span id="progPct" style="color:var(--green);">0%</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+            <div class="prog-log" id="progLog"></div>
+            <button class="primary-btn" id="useNewModelBtn" type="button" style="display:none;margin-top:6px;">Audit With This Model &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK GUIDE MODAL -->
   <div class="modal-bg" id="guideModal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2>&#128161; Quick Start Guide</h2>
-        <button class="pill" id="closeGuide">Close</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;">&#128161; Quick Guide</h2>
+        <button class="chip-btn" id="closeGuide" type="button">Close</button>
       </div>
-      <div class="step"><b>Step 1 &mdash; Collect Your Own Clips:</b> Put at least 3 high-performing MP4s in <code>data/winners/</code> and 3 low-performing MP4s in <code>data/flops/</code>.</div>
-      <div class="step"><b>Step 2 &mdash; Train Your Local Brain:</b> Click <em>Train Local Model</em>. Your PC extracts features with Qwen3-Embedding-8B, WavLM-Large, VideoMAE-Large, and Whisper large-v3-turbo.</div>
-      <div class="step"><b>Step 3 &mdash; Audit New Cuts:</b> Pick that model in the dropdown and upload an unreleased Short.</div>
-      <p class="sub" style="margin-top:14px;">No 24 GB GPU? <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_guide" target="_blank" style="color:var(--green);font-weight:700;">PULSE Cloud on Microsoft Store</a> runs pre-trained niche models in ~2.5s on any laptop (3 free audits included).</p>
+      <div class="step"><b>1. Train on Your Niche:</b> Click the model selector inside the bottom prompt bar &rarr; <b>+ Train New Model</b>. Point to your <b>Winners</b> and <b>Flops</b> folders (keep them ~50/50 and in the same niche).</div>
+      <div class="step"><b>2. Audit Any Short:</b> Back in the main chat view, drag or attach an <code>.mp4</code>, pick your trained model, and hit the green send arrow.</div>
+      <div class="step"><b>3. No 24 GB GPU?</b> <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_guide" target="_blank" rel="noreferrer" style="color:var(--green);font-weight:700;">PULSE Cloud on Microsoft Store</a> runs pre-trained niche models in ~2.5s on any Windows laptop (3 free audits included).</div>
     </div>
   </div>
 
   <script>
-    const modal = document.getElementById("guideModal");
-    document.getElementById("bulbBtn").onclick = () => modal.style.display = "flex";
-    document.getElementById("closeGuide").onclick = () => modal.style.display = "none";
-    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+    const state = {
+      online: false,
+      models: [],
+      selectedSlug: "",
+      attachedFile: null,
+      winCount: 0,
+      flopCount: 0,
+      lastTrainedSlug: "",
+    };
 
-    async function refresh() {
-      const r = await fetch("/api/info");
-      const d = await r.json();
-      document.getElementById("hwInfo").textContent = `Hardware: ${d.gpu_name} (${d.vram_gb} GB VRAM) ? Device: ${d.device.toUpperCase()}`;
-      document.getElementById("dataCounts").textContent = `Found ${d.winners_count} winner MP4s and ${d.flops_count} flop MP4s.`;
-      const sel = document.getElementById("modelSelect");
-      sel.innerHTML = "";
-      if (!d.models.length) {
-        const o = document.createElement("option");
-        o.value = "";
-        o.textContent = "Train a model on the left first...";
-        sel.appendChild(o);
+    const viewChat = document.getElementById("viewChat");
+    const viewTrain = document.getElementById("viewTrain");
+    const modelMenu = document.getElementById("modelMenu");
+    const fileInput = document.getElementById("fileInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function switchView(name) {
+      viewChat.classList.toggle("active", name === "chat");
+      viewTrain.classList.toggle("active", name === "train");
+      modelMenu.classList.remove("open");
+    }
+
+    document.getElementById("brandHome").onclick = () => switchView("chat");
+    document.getElementById("backToChatBtn").onclick = () => switchView("chat");
+    document.getElementById("openTrainFromMenu").onclick = () => switchView("train");
+
+    // Guide modal
+    const guideModal = document.getElementById("guideModal");
+    document.getElementById("bulbBtn").onclick = () => guideModal.classList.add("open");
+    document.getElementById("closeGuide").onclick = () => guideModal.classList.remove("open");
+    guideModal.onclick = (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); };
+
+    // Model menu popover
+    document.getElementById("modelPillBtn").onclick = (e) => {
+      e.stopPropagation();
+      modelMenu.classList.toggle("open");
+    };
+    document.addEventListener("click", (e) => {
+      if (!modelMenu.contains(e.target)) modelMenu.classList.remove("open");
+    });
+
+    function updateSendState() {
+      sendBtn.disabled = !(state.attachedFile && state.selectedSlug && state.online);
+    }
+
+    function renderModels() {
+      const list = document.getElementById("modelMenuList");
+      list.innerHTML = "";
+      if (!state.models.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:8px 10px;font-size:12px;color:#6b7280;";
+        empty.textContent = "No models trained yet";
+        list.appendChild(empty);
+        document.getElementById("selectedModelLabel").textContent = "Select or train model";
       } else {
-        d.models.forEach((m) => {
-          const o = document.createElement("option");
-          o.value = m.slug;
-          o.textContent = `${m.name} (CV ${m.cv_accuracy}%)`;
-          sel.appendChild(o);
+        if (!state.selectedSlug || !state.models.some((m) => m.slug === state.selectedSlug)) {
+          state.selectedSlug = state.models[0].slug;
+        }
+        state.models.forEach((m) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mm-item" + (m.slug === state.selectedSlug ? " selected" : "");
+          btn.innerHTML = `<span>${m.name}</span><span style="font-size:11px;opacity:.75;">${m.cv_accuracy}%</span>`;
+          btn.onclick = () => {
+            state.selectedSlug = m.slug;
+            renderModels();
+            modelMenu.classList.remove("open");
+            updateSendState();
+          };
+          list.appendChild(btn);
         });
+        const cur = state.models.find((m) => m.slug === state.selectedSlug);
+        document.getElementById("selectedModelLabel").textContent = cur ? cur.name : "Select model";
+      }
+      updateSendState();
+    }
+
+    // File attach + drag & drop
+    function setFile(f) {
+      if (!f) return;
+      state.attachedFile = f;
+      document.getElementById("filePlaceholder").style.display = "none";
+      document.getElementById("fileChip").style.display = "inline-flex";
+      const mb = (f.size / (1024 * 1024)).toFixed(1);
+      document.getElementById("fileChipName").textContent = `${f.name} (${mb} MB)`;
+      updateSendState();
+    }
+    function clearFile() {
+      state.attachedFile = null;
+      fileInput.value = "";
+      document.getElementById("filePlaceholder").style.display = "inline";
+      document.getElementById("fileChip").style.display = "none";
+      updateSendState();
+    }
+    document.getElementById("attachBtn").onclick = () => fileInput.click();
+    document.getElementById("fileRow").onclick = (e) => {
+      if (e.target.id === "clearFileBtn") return;
+      fileInput.click();
+    };
+    document.getElementById("clearFileBtn").onclick = (e) => { e.stopPropagation(); clearFile(); };
+    fileInput.onchange = () => { if (fileInput.files[0]) setFile(fileInput.files[0]); };
+
+    const overlay = document.getElementById("dropOverlay");
+    window.addEventListener("dragover", (e) => { e.preventDefault(); overlay.classList.add("show"); });
+    window.addEventListener("dragleave", (e) => { if (e.target === overlay) overlay.classList.remove("show"); });
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      overlay.classList.remove("show");
+      const f = e.dataTransfer?.files?.[0];
+      if (f) { switchView("chat"); setFile(f); }
+    });
+
+    // Folder counts & 50/50 balance indicator
+    function updateBalanceUI() {
+      const total = state.winCount + state.flopCount;
+      const wb = document.getElementById("winCountBadge");
+      const fb = document.getElementById("flopCountBadge");
+      wb.textContent = `${state.winCount} video${state.winCount === 1 ? "" : "s"}`;
+      wb.className = "count-badge" + (state.winCount > 0 && state.winCount < 3 ? " warn" : "");
+      fb.textContent = `${state.flopCount} video${state.flopCount === 1 ? "" : "s"}`;
+      fb.className = "count-badge" + (state.flopCount > 0 && state.flopCount < 3 ? " warn" : "");
+
+      const lbl = document.getElementById("balanceLabel");
+      const pct = document.getElementById("balancePct");
+      const fill = document.getElementById("balanceFill");
+      if (total === 0) {
+        lbl.textContent = "Split Balance: add videos to check";
+        pct.textContent = "?";
+        fill.style.width = "50%";
+        return;
+      }
+      const wPct = Math.round((state.winCount / total) * 100);
+      const fPct = 100 - wPct;
+      fill.style.width = `${wPct}%`;
+      pct.textContent = `${wPct}% W / ${fPct}% F`;
+      if (wPct >= 35 && wPct <= 65 && state.winCount >= 3 && state.flopCount >= 3) {
+        lbl.textContent = "Balanced split ? ready to train";
+        lbl.style.color = "#1ED760";
+      } else {
+        lbl.textContent = total < 6 ? "Need at least 3 videos in each folder" : "Skewed split ? aim closer to 50% / 50%";
+        lbl.style.color = "#fbbf24";
       }
     }
 
-    document.getElementById("trainBtn").onclick = async () => {
-      const btn = document.getElementById("trainBtn");
-      const out = document.getElementById("trainOut");
-      btn.disabled = true; out.style.display = "block"; out.textContent = "Extracting features & training locally (first run downloads HF weights)...";
-      const fd = new FormData();
-      fd.append("name", document.getElementById("modelName").value || "My Niche Model");
-      const r = await fetch("/api/train", { method:"POST", body: fd });
+    async function refreshFolderCount(kind) {
+      if (!state.online) return;
+      const path = document.getElementById(kind === "win" ? "winnersDir" : "flopsDir").value.trim();
+      const fd = new FormData(); fd.append("path", path);
+      try {
+        const r = await fetch("/api/count-folder", { method: "POST", body: fd });
+        const d = await r.json();
+        if (kind === "win") state.winCount = d.count || 0;
+        else state.flopCount = d.count || 0;
+        updateBalanceUI();
+      } catch {}
+    }
+    document.getElementById("winnersDir").onchange = () => refreshFolderCount("win");
+    document.getElementById("flopsDir").onchange = () => refreshFolderCount("flop");
+
+    async function pickFolder(kind) {
+      if (!state.online) { alert("Start PULSE open via run.bat to browse local folders."); return; }
+      const title = kind === "win" ? "Select Winners Videos Folder" : "Select Flops Videos Folder";
+      const r = await fetch(`/api/pick-folder?title=${encodeURIComponent(title)}`);
       const d = await r.json();
-      out.textContent = r.ok ? `Trained "${d.model.name}" ? CV Accuracy: ${d.model.cv_accuracy}% (${d.model.winners}W / ${d.model.flops}F)` : `Error: ${d.detail}`;
-      btn.disabled = false;
-      refresh();
+      if (d.path) {
+        document.getElementById(kind === "win" ? "winnersDir" : "flopsDir").value = d.path;
+        if (kind === "win") state.winCount = d.count || 0;
+        else state.flopCount = d.count || 0;
+        updateBalanceUI();
+      }
+    }
+    document.getElementById("browseWinnersBtn").onclick = () => pickFolder("win");
+    document.getElementById("browseFlopsBtn").onclick = () => pickFolder("flop");
+
+    // Audit send (chat thread)
+    sendBtn.onclick = async () => {
+      if (!state.attachedFile || !state.selectedSlug) return;
+      const hero = document.getElementById("emptyHero");
+      if (hero) hero.remove();
+      const feed = document.getElementById("chatFeed");
+      const file = state.attachedFile;
+      const modelName = document.getElementById("selectedModelLabel").textContent;
+      clearFile();
+
+      const uRow = document.createElement("div");
+      uRow.className = "msg-row user";
+      uRow.innerHTML = `<div class="msg-user"><b>${file.name}</b><div class="meta">Model: ${modelName}</div></div>`;
+      feed.appendChild(uRow);
+
+      const aRow = document.createElement("div");
+      aRow.className = "msg-row";
+      aRow.innerHTML = `<div class="msg-ai"><div style="font-size:13px;color:#9ca3af;">Analyzing video locally with flagship encoders...</div></div>`;
+      feed.appendChild(aRow);
+      document.getElementById("chatScroll").scrollTop = 999999;
+
+      const fd = new FormData();
+      fd.append("model_slug", state.selectedSlug);
+      fd.append("video", file);
+      try {
+        const r = await fetch("/api/audit", { method: "POST", body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || "Audit failed");
+        const cls = d.score >= 62 ? "" : (d.score >= 48 ? "mid" : "low");
+        aRow.innerHTML = `<div class="msg-ai">
+          <div class="ai-top">
+            <div class="ai-score ${cls}">${d.score}%</div>
+            <span class="verdict ${cls}">${d.verdict}</span>
+          </div>
+          <div class="stat-pills">
+            <span class="sp">Duration: <b>${d.stats.duration_sec}s</b></span>
+            <span class="sp">Cuts/s: <b>${d.stats.cut_rate_per_sec}</b></span>
+            <span class="sp">Silence: <b>${d.stats.silence_pct}%</b></span>
+            <span class="sp">WPS: <b>${d.stats.words_per_sec}</b></span>
+            <span class="sp">Motion: <b>${d.stats.motion_score}</b></span>
+          </div>
+          <div class="transcript-box">"${d.stats.transcript || "(No speech detected)"}"</div>
+        </div>`;
+      } catch (err) {
+        aRow.innerHTML = `<div class="msg-ai" style="border-color:rgba(248,113,113,0.4);color:#fca5a5;font-size:13px;">Error: ${err.message}</div>`;
+      }
+      document.getElementById("chatScroll").scrollTop = 999999;
     };
 
-    document.getElementById("auditBtn").onclick = async () => {
-      const btn = document.getElementById("auditBtn");
-      const out = document.getElementById("auditOut");
-      const slug = document.getElementById("modelSelect").value;
-      const file = document.getElementById("videoFile").files[0];
-      if (!slug || !file) { out.style.display = "block"; out.textContent = "Select a trained model and an MP4 video first."; return; }
-      btn.disabled = true; out.style.display = "block"; out.textContent = "Running flagship encoders locally...";
-      const fd = new FormData();
-      fd.append("model_slug", slug);
-      fd.append("video", file);
-      const r = await fetch("/api/audit", { method:"POST", body: fd });
-      const d = await r.json();
-      if (r.ok) {
-        out.innerHTML = `<div class="score">${d.score}%</div><strong>${d.verdict}</strong>
-Duration: ${d.stats.duration_sec}s ? Cuts/s: ${d.stats.cut_rate_per_sec} ? Silence: ${d.stats.silence_pct}% ? WPS: ${d.stats.words_per_sec}
+    // Train with real NDJSON progress streaming
+    document.getElementById("startTrainBtn").onclick = async () => {
+      if (!state.online) { alert("Start PULSE open via run.bat to train locally."); return; }
+      const btn = document.getElementById("startTrainBtn");
+      const box = document.getElementById("progressBox");
+      const stageEl = document.getElementById("progStage");
+      const pctEl = document.getElementById("progPct");
+      const fillEl = document.getElementById("progFill");
+      const logEl = document.getElementById("progLog");
+      const useBtn = document.getElementById("useNewModelBtn");
 
-Transcript:
-"${d.stats.transcript}"`;
-      } else {
-        out.textContent = `Error: ${d.detail}`;
+      btn.disabled = true;
+      useBtn.style.display = "none";
+      box.classList.add("show");
+      fillEl.style.width = "2%";
+      pctEl.textContent = "2%";
+      stageEl.textContent = "Starting...";
+      logEl.textContent = "";
+
+      const fd = new FormData();
+      fd.append("name", document.getElementById("trainName").value.trim() || "My Niche Model");
+      fd.append("winners_dir", document.getElementById("winnersDir").value.trim());
+      fd.append("flops_dir", document.getElementById("flopsDir").value.trim());
+
+      try {
+        const resp = await fetch("/api/train-stream", { method: "POST", body: fd });
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const evt = JSON.parse(line);
+            if (evt.stage === "error") {
+              stageEl.textContent = "Training Failed";
+              pctEl.style.color = "#f87171";
+              logEl.textContent += `ERROR: ${evt.message}\n`;
+              break;
+            }
+            const pct = Math.max(0, Math.min(100, evt.percent || 0));
+            fillEl.style.width = `${pct}%`;
+            pctEl.textContent = `${pct}%`;
+            pctEl.style.color = "#1ED760";
+            stageEl.textContent = evt.stage === "done" ? "Training Complete" : evt.message;
+            logEl.textContent += `${evt.message}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            if (evt.stage === "done" && evt.model) {
+              state.lastTrainedSlug = evt.model.slug;
+              await loadInfo();
+              useBtn.style.display = "block";
+            }
+          }
+        }
+      } catch (err) {
+        stageEl.textContent = "Connection Error";
+        logEl.textContent += `ERROR: ${err.message}\n`;
       }
       btn.disabled = false;
     };
 
-    refresh();
+    document.getElementById("useNewModelBtn").onclick = () => {
+      if (state.lastTrainedSlug) state.selectedSlug = state.lastTrainedSlug;
+      renderModels();
+      switchView("chat");
+    };
+
+    async function loadInfo() {
+      try {
+        const r = await fetch("/api/info");
+        if (!r.ok) throw new Error();
+        const d = await r.json();
+        state.online = true;
+        document.getElementById("hwDot").classList.add("live");
+        document.getElementById("hwText").textContent = `${d.gpu_name}${d.vram_gb ? ` (${d.vram_gb} GB)` : ""}`;
+        state.models = Array.isArray(d.models) ? d.models : [];
+        if (!document.getElementById("winnersDir").value) document.getElementById("winnersDir").value = d.default_winners_dir || "";
+        if (!document.getElementById("flopsDir").value) document.getElementById("flopsDir").value = d.default_flops_dir || "";
+        state.winCount = d.winners_count || 0;
+        state.flopCount = d.flops_count || 0;
+        renderModels();
+        updateBalanceUI();
+      } catch {
+        state.online = false;
+        document.getElementById("hwText").textContent = "Preview mode (run.bat)";
+        renderModels();
+      }
+    }
+
+    loadInfo();
   </script>
 </body>
 </html>

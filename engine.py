@@ -3,7 +3,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import cv2
 import numpy as np
@@ -19,6 +19,8 @@ MODELS_DIR.mkdir(exist_ok=True)
 (DATA_DIR / "winners").mkdir(parents=True, exist_ok=True)
 (DATA_DIR / "flops").mkdir(parents=True, exist_ok=True)
 
+VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
+
 # Flagship late-2026 open-weight encoders (pulled from Hugging Face on first run)
 WHISPER_ID = os.environ.get("PULSE_OPEN_WHISPER", "large-v3-turbo")
 WAVLM_ID = os.environ.get("PULSE_OPEN_WAVLM", "microsoft/wavlm-large")
@@ -29,6 +31,13 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 DTYPE = torch.float16 if DEVICE == "cuda" else torch.float32
 
 _cache: dict[str, Any] = {}
+
+
+def list_video_files(folder_path: str | Path) -> list[Path]:
+    p = Path(folder_path)
+    if not p.exists() or not p.is_dir():
+        return []
+    return sorted(f for f in p.iterdir() if f.is_file() and f.suffix.lower() in VIDEO_EXTS)
 
 
 def get_device_info() -> dict:
@@ -42,6 +51,8 @@ def get_device_info() -> dict:
         "device": DEVICE,
         "gpu_name": gpu_name,
         "vram_gb": vram_gb,
+        "default_winners_dir": str(DATA_DIR / "winners"),
+        "default_flops_dir": str(DATA_DIR / "flops"),
         "encoders": {
             "whisper": WHISPER_ID,
             "audio": WAVLM_ID,
@@ -78,7 +89,6 @@ def _extract_audio_wav(video_path: str) -> tuple[np.ndarray, float]:
 def _editing_physics(video_path: str, audio: np.ndarray) -> tuple[np.ndarray, dict]:
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    frames = []
     diffs = []
     prev = None
     total = 0
@@ -93,8 +103,6 @@ def _editing_physics(video_path: str, audio: np.ndarray) -> tuple[np.ndarray, di
             if prev is not None:
                 diffs.append(float(np.mean(np.abs(gray - prev))))
             prev = gray
-            if len(frames) < 16:
-                frames.append(cv2.cvtColor(small, cv2.COLOR_BGR2RGB))
     cap.release()
     dur = max(0.1, total / max(1.0, fps))
     diff_arr = np.array(diffs, dtype=np.float32) if diffs else np.zeros(1, dtype=np.float32)
@@ -103,7 +111,6 @@ def _editing_physics(video_path: str, audio: np.ndarray) -> tuple[np.ndarray, di
     motion_mean = float(np.mean(diff_arr))
     motion_std = float(np.std(diff_arr))
 
-    # Audio RMS & silence ratio
     if len(audio) > 1600:
         win = 1600
         n_w = len(audio) // win
@@ -178,23 +185,19 @@ def _sample_video_frames(video_path: str, n: int = 16) -> list[np.ndarray]:
 
 
 def extract_features(video_path: str) -> tuple[np.ndarray, dict]:
-    audio, dur = _extract_audio_wav(video_path)
+    audio, _ = _extract_audio_wav(video_path)
     phys_vec, stats = _editing_physics(video_path, audio)
 
-    # 1. Transcript (Whisper large-v3-turbo)
     w_model = _load_whisper()
     segs, _ = w_model.transcribe(audio, language="en", vad_filter=True)
     transcript = " ".join(s.text.strip() for s in segs).strip()
-    stats["transcript"] = transcript[:500]
+    stats["transcript"] = transcript[:600]
     wc = len(transcript.split())
     stats["words_per_sec"] = round(wc / max(1.0, stats["duration_sec"]), 2)
 
-    # 2. Text Embedding (Qwen3-Embedding-8B)
     t_model = _load_text_emb()
-    t_vec = t_model.encode(transcript or "(no speech)", normalize_embeddings=True)
-    t_vec = np.asarray(t_vec, dtype=np.float32)
+    t_vec = np.asarray(t_model.encode(transcript or "(no speech)", normalize_embeddings=True), dtype=np.float32)
 
-    # 3. Audio Embedding (WavLM-Large, first 12s + mean pool)
     fe, wlm = _load_wavlm()
     a_clip = audio[: min(len(audio), 16000 * 12)]
     if len(a_clip) < 1600:
@@ -205,7 +208,6 @@ def extract_features(video_path: str) -> tuple[np.ndarray, dict]:
         a_out = wlm(**inp).last_hidden_state.mean(dim=1)[0].float().cpu().numpy()
     a_out = a_out / (np.linalg.norm(a_out) + 1e-8)
 
-    # 4. Vision Embedding (VideoMAE-Large, 16 frames)
     ip, vmae = _load_videomae()
     frames = _sample_video_frames(video_path, n=16)
     with torch.inference_mode():
@@ -228,23 +230,46 @@ def list_local_models() -> list[dict]:
     return items
 
 
-def train_local_model(name: str) -> dict:
+def train_local_model_stream(name: str, winners_dir: str, flops_dir: str) -> Iterator[dict]:
     clean = "".join(c for c in name.strip() if c.isalnum() or c in "-_ ")[:40].strip() or "my_local_brain"
     slug = clean.lower().replace(" ", "_")
-    win_files = sorted((DATA_DIR / "winners").glob("*.mp4"))
-    flop_files = sorted((DATA_DIR / "flops").glob("*.mp4"))
+
+    win_files = list_video_files(winners_dir)
+    flop_files = list_video_files(flops_dir)
     if len(win_files) < 3 or len(flop_files) < 3:
-        raise ValueError(f"Add at least 3 winner MP4s and 3 flop MP4s (found {len(win_files)} winners, {len(flop_files)} flops).")
+        raise ValueError(
+            f"Need at least 3 video files in each folder (found {len(win_files)} winners, {len(flop_files)} flops)."
+        )
+
+    total = len(win_files) + len(flop_files)
+    yield {
+        "stage": "init",
+        "percent": 3,
+        "current": 0,
+        "total": total,
+        "message": f"Found {len(win_files)} winners & {len(flop_files)} flops. Loading flagship encoders (first run downloads HF weights)...",
+    }
 
     X_list, y_list = [], []
+    done = 0
+
     for p in win_files:
+        pct = 5 + int((done / total) * 80)
+        yield {"stage": "winners", "percent": pct, "current": done, "total": total, "message": f"Analyzing winner {done + 1}/{len(win_files)}: {p.name}"}
         f, _ = extract_features(str(p))
         X_list.append(f)
         y_list.append(1)
-    for p in flop_files:
+        done += 1
+
+    for idx_f, p in enumerate(flop_files, 1):
+        pct = 5 + int((done / total) * 80)
+        yield {"stage": "flops", "percent": pct, "current": done, "total": total, "message": f"Analyzing flop {idx_f}/{len(flop_files)}: {p.name}"}
         f, _ = extract_features(str(p))
         X_list.append(f)
         y_list.append(0)
+        done += 1
+
+    yield {"stage": "fitting", "percent": 90, "current": total, "total": total, "message": "Scaling features, cross-validating & fitting classifier..."}
 
     X = np.vstack(X_list)
     y = np.array(y_list, dtype=np.int32)
@@ -269,9 +294,19 @@ def train_local_model(name: str) -> dict:
         "flops": len(flop_files),
         "cv_accuracy": round(cv_acc, 1),
         "feature_dim": int(X.shape[1]),
+        "winners_dir": str(winners_dir),
+        "flops_dir": str(flops_dir),
     }
     (MODELS_DIR / f"{slug}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    return meta
+
+    yield {
+        "stage": "done",
+        "percent": 100,
+        "current": total,
+        "total": total,
+        "message": f"Model '{clean}' ready ({meta['cv_accuracy']}% CV accuracy).",
+        "model": meta,
+    }
 
 
 def audit_with_local_model(video_path: str, model_slug: str) -> dict:
