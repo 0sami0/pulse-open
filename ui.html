@@ -20,7 +20,11 @@
       --dim: #6b7280;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
+    html, body { height: 100%; margin: 0; color-scheme: dark; }
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #262a34; border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: #383e4d; }
     body {
       background: var(--bg);
       color: var(--text);
@@ -112,11 +116,12 @@
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 28px 20px 24px;
+      padding: 20px 20px 16px;
     }
-    .chat-inner { max-width: 780px; margin: 0 auto; }
+    .chat-scroll { display: flex; flex-direction: column; }
+    .chat-inner { max-width: 780px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
     .empty-hero {
-      min-height: calc(100vh - 250px);
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -124,7 +129,10 @@
       text-align: center;
       gap: 10px;
     }
-    .empty-hero h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 900; letter-spacing: -0.03em; margin: 0; }
+    .hero-brand { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .hero-dot { width: 42px; height: 42px; border-radius: 50%; background: var(--green); color: #000; display: grid; place-items: center; box-shadow: 0 0 28px rgba(30,215,96,0.3); }
+    .hero-brand h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 900; letter-spacing: -0.03em; margin: 0; line-height: 1; }
+    .hero-brand .hero-open { font-size: clamp(22px, 3vw, 30px); font-weight: 500; color: var(--muted); letter-spacing: -0.02em; }
     .empty-hero p { font-size: 13.5px; color: var(--muted); max-width: 500px; margin: 0; line-height: 1.55; }
     .empty-links { margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .empty-links a { font-size: 12px; color: var(--muted); text-decoration: none; font-weight: 600; }
@@ -377,15 +385,11 @@
 
   <header>
     <div class="brand" id="brandHome" title="Back to Audit">
-      <div class="brand-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-      </div>
-      <span>PULSE</span>
-      <span class="open-tag">open</span>
+      <span style="font-weight:800;letter-spacing:-0.02em;">Open PULSE</span>
     </div>
 
     <div class="top-actions">
-      <span class="chip-btn" style="cursor:default;"><span class="hw-dot" id="hwDot"></span><span id="hwText">Connecting...</span></span>
+      <span class="chip-btn" id="hwChip" style="cursor:default;display:none;"><span class="hw-dot" id="hwDot"></span><span id="hwText"></span></span>
       <button class="chip-btn" id="bulbBtn" type="button" title="Quick Guide">&#128161; Guide</button>
       <a class="chip-btn primary" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Cloud App</a>
     </div>
@@ -396,10 +400,16 @@
     <div class="chat-scroll" id="chatScroll">
       <div class="chat-inner" id="chatFeed">
         <div class="empty-hero" id="emptyHero">
-          <h1>Drop a Short to audit.</h1>
-          <p>Attach an MP4 below, choose your trained niche model inside the prompt bar (or train a new one), and run flagship open-weight encoders locally.</p>
-          <div class="empty-links">
-            <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Want ~2.5s cloud audits on any laptop? PULSE Cloud &rarr;</a>
+          <div class="hero-brand">
+            <div class="hero-dot">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </div>
+            <h1>PULSE</h1>
+            <span class="hero-open">open</span>
+          </div>
+          <p style="font-size:15px;color:#a7a7a7;margin-top:2px;">Drop a Short to audit.</p>
+          <div class="empty-links" style="margin-top:14px;">
+            <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Want ~2.5s cloud audits? PULSE Cloud &rarr;</a>
             <span style="color:#333;">&bull;</span>
             <a href="https://shilali4.gumroad.com/l/thersoprotocol" target="_blank" rel="noreferrer">THE R.S.O. PROTOCOL eBook &rarr;</a>
           </div>
@@ -836,6 +846,7 @@
         if (!r.ok) throw new Error();
         const d = await r.json();
         state.online = true;
+        document.getElementById("hwChip").style.display = "inline-flex";
         document.getElementById("hwDot").classList.add("live");
         document.getElementById("hwText").textContent = `${d.gpu_name}${d.vram_gb ? ` (${d.vram_gb} GB)` : ""}`;
         state.models = Array.isArray(d.models) ? d.models : [];
@@ -847,7 +858,7 @@
         updateBalanceUI();
       } catch {
         state.online = false;
-        document.getElementById("hwText").textContent = "Preview mode (run.bat)";
+        document.getElementById("hwChip").style.display = "none";
         renderModels();
       }
     }
