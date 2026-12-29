@@ -378,6 +378,38 @@
     .modal h2 { margin: 0 0 12px; font-size: 17px; }
     .step { background: #0a0c10; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-bottom: 9px; font-size: 12.5px; color: #d1d5db; line-height: 1.5; }
     .step b { color: var(--green); }
+    .vram-warn {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      background: rgba(251, 191, 36, 0.08);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12.5px;
+      color: #fde68a;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    .vram-warn.show { display: flex; }
+    .vram-warn b { color: #fff; }
+    .vram-warn a {
+      color: #000;
+      background: var(--green);
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .vram-warn a:hover { background: var(--green-hi); }
+    .vram-close {
+      background: none; border: 0; color: #fcd34d; cursor: pointer;
+      font-size: 16px; line-height: 1; padding: 0 4px; opacity: 0.8;
+    }
+    .vram-close:hover { opacity: 1; }
   </style>
 </head>
 <body>
@@ -394,6 +426,14 @@
       <a class="chip-btn primary" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_ui" target="_blank" rel="noreferrer">Cloud App</a>
     </div>
   </header>
+
+  <div class="vram-warn" id="vramWarn">
+    <span id="vramWarnMsg"></span>
+    <span style="display:inline-flex;align-items:center;gap:10px;">
+      <a href="https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_lowvram" target="_blank" rel="noreferrer">Try PULSE Cloud (3 Free Audits) &rarr;</a>
+      <button class="vram-close" id="vramWarnClose" type="button" title="Dismiss">&times;</button>
+    </span>
+  </div>
 
   <!-- VIEW 1: CHATBOT-STYLE VIDEO AUDIT -->
   <main class="view active" id="viewChat">
@@ -848,6 +888,14 @@
         document.getElementById("hwChip").style.display = "inline-flex";
         document.getElementById("hwDot").classList.add("live");
         document.getElementById("hwText").textContent = `${d.gpu_name}${d.vram_gb ? ` (${d.vram_gb} GB)` : ""}`;
+        const vram = Number(d.vram_gb || 0);
+        const warnEl = document.getElementById("vramWarn");
+        if (vram < 20 && sessionStorage.getItem("pulse_vram_dismissed") !== "1") {
+          const hwDesc = vram > 0 ? `${d.gpu_name} (${vram} GB VRAM)` : "CPU only (no CUDA GPU detected)";
+          document.getElementById("vramWarnMsg").innerHTML =
+            `Detected <b>${hwDesc}</b> &mdash; these local models recommend <b>20&ndash;24 GB+ VRAM</b>. Skip slow local runs with instant cloud audits.`;
+          warnEl.classList.add("show");
+        }
         state.models = Array.isArray(d.models) ? d.models : [];
         if (!document.getElementById("winnersDir").value) document.getElementById("winnersDir").value = d.default_winners_dir || "";
         if (!document.getElementById("flopsDir").value) document.getElementById("flopsDir").value = d.default_flops_dir || "";
@@ -861,6 +909,11 @@
         renderModels();
       }
     }
+
+    document.getElementById("vramWarnClose").onclick = () => {
+      document.getElementById("vramWarn").classList.remove("show");
+      sessionStorage.setItem("pulse_vram_dismissed", "1");
+    };
 
     loadInfo();
   </script>
