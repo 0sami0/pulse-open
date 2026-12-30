@@ -23,6 +23,6 @@ echo [2/3] Installing / verifying dependencies...
 
 echo [3/3] Starting PULSE open on http://127.0.0.1:7860 ...
 echo Note: First run downloads Hugging Face weights (~18-22 GB total).
-echo Want instant ~11s cloud audits on any laptop? https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_bat
+echo Want instant 15-50s cloud audits on any laptop? https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_bat
 ".venv\Scripts\python.exe" app.py
 pause
