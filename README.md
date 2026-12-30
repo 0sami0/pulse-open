@@ -20,10 +20,10 @@ Train your own local short-form video predictor on **your own MP4 folders** (`da
 | System | 5-Fold Acc | AUC | Unseen Creator (WChAUC) | Hardware |
 | :--- | :---: | :---: | :---: | :--- |
 | **PULSE Open** (this repo, `StdSc + LogReg`) | **73.23%** | 0.8023 | 0.6321 *(single niche)* | ~20?24 GB+ local GPU |
-| **PULSE V5** (legacy cloud T4) | 73.25% | 0.8052 | ? | Cloud T4 |
-| **PULSE V6 Dual-Brain** (live cloud L4) | **74.83%** | **0.8198** | **0.7404** *(+10.8 pts w/ 90-ch Global Prior)* | Any Windows laptop (Cloud) |
+| **PULSE V5** (legacy cloud T4) | 73.25% | 0.8052 | ? | Legacy Cloud |
+| **PULSE V6 Dual-Brain** (live cloud) | **74.83%** | **0.8198** | **0.7404** *(+10.8 pts Dual-Brain)* | Any Windows laptop (Cloud) |
 
-> *Why publish honest numbers?* Open-source models genuinely hit ~73% when trained on 100+ single-niche Shorts on a beefy GPU. **PULSE Cloud** on the Microsoft Store removes the GPU/setup requirement and adds the 90-channel Global Prior so brand-new creators get strong scores on day one.
+> *Why publish honest numbers?* Open-source models genuinely hit ~73% when trained on 100+ single-niche Shorts on a beefy GPU. **PULSE Cloud** on the Microsoft Store removes the GPU/setup requirement and adds our proprietary Dual-Brain engine so brand-new creators get strong scores on day one.
 
 ## Local Open vs. PULSE Cloud
 | Feature | **PULSE Open (Free / Self-Hosted)** | **PULSE Cloud (Microsoft Store)** |
