@@ -13,6 +13,8 @@ Train a local short-form video retention analyzer on **your own MP4 folders** (`
 - **Hook / Body / Ending Breakdown** — scores Opening Hook, Middle Body, and Ending Payoff with directional **Video / Audio / Script** sub-scores.
 - **Interactive Retention Timeline** — 6–12 segment curve across your Short with weak-spot dip callouts and hover excerpts.
 - **100% Local & Private** — no cloud, no account, no telemetry.
+<img width="661" height="724" alt="Screenshot_2 cropped" src="https://github.com/user-attachments/assets/e077961e-c6e0-4341-94b9-bc2c705a0830" />
+<img width="653" height="721" alt="Screenshot_1 cropped" src="https://github.com/user-attachments/assets/abcb87c6-797e-4c97-af53-cbfa5ba1a6d0" />
 
 ## Quick Start
 1. Double-click **`run.bat`** (Windows) or run `./run.sh` (macOS/Linux).
