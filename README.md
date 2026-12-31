@@ -34,6 +34,6 @@ Train a local short-form video retention analyzer on **your own MP4 folders** (`
 | **Creator Marketplace** | No | Earn `$0.05` per paid community audit |
 
 - **Download PULSE Studio (3 free audits):** https://apps.microsoft.com/detail/9N23KB7XBZ5X?cid=pulse_open_readme
-- **Website:** https://pulseretentionstudio.com
+- **Website:** https://pulseretentionstudio.com/?cid=github_open
 - **THE R.S.O. PROTOCOL eBook:** https://shilali4.gumroad.com/l/thersoprotocol
 - **Cloud API Example:** see `examples/cloud_api.py`
