@@ -29,7 +29,7 @@ Train a local short-form video retention analyzer on **your own MP4 folders** (`
 | **Accuracy** | **~73.2%** *(4,697 Shorts, sorted folders)* | **74.8% avg** *(9,852 Shorts, multiple niches)* |
 | **Pre-trained niche models** | None (sort your own MP4s) | Multiple verified niche models ready |
 | **Brand-new channels** | No (needs your own dataset) | Yes (0 upload history needed) |
-| **Hardware needed** | Strong local GPU (~24 GB VRAM) | Any Windows 10/11 PC (runs in cloud) |
+| **Hardware needed** | Strong local GPU (~16 GB VRAM) | Any Windows 10/11 PC (runs in cloud) |
 | **Hook / Body / Ending + Timeline** | Basic local breakdown | Calibrated cloud breakdown |
 | **Premiere / Resolve / FCP Export** | No | Yes (`.xml`, `.edl`, `.fcpxml`) |
 | **Script Hook Lab** | No | Yes (5 free daily checks) |
